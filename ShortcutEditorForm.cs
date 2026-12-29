@@ -32,17 +32,17 @@ public sealed class ShortcutEditorForm : Form
 
         int lx = 12, fx = 100, w = 270, dy = 32, y = 12;
         const int BtnW = 28, Gap = 4;
-        // Rows that have a [%] button: textbox starts BtnW+Gap px to the right and is that much narrower.
-        int wPct = w - BtnW - Gap;
+        // [%] sits in the gap between the label and the textbox so the textbox keeps its full width.
+        int pctX = fx - BtnW - Gap;   // = 68
 
         Controls.Add(Label(lx, y, "Label:"));
         Controls.Add(_txtText = TB(fx, y, w, sc.Text)); y += dy;
 
         Controls.Add(Label(lx, y, "Target:"));
-        var btnPctTarget = PctButton(fx, y);
-        var btnBrowse    = new Button { Text = "…", Location = new Point(fx + BtnW + Gap + wPct + Gap, y), Width = BtnW, Height = 22 };
+        var btnPctTarget = PctButton(pctX, y);
+        var btnBrowse    = new Button { Text = "…", Location = new Point(fx + w + Gap, y), Width = BtnW, Height = 22 };
         btnBrowse.Click += BrowseTarget;
-        Controls.Add(_txtTarget = TB(fx + BtnW + Gap, y, wPct, sc.Target));
+        Controls.Add(_txtTarget = TB(fx, y, w, sc.Target));
         Controls.Add(btnPctTarget);
         Controls.Add(btnBrowse); y += dy;
 
@@ -50,8 +50,8 @@ public sealed class ShortcutEditorForm : Form
         Controls.Add(_txtArgs = TB(fx, y, w, sc.Arguments)); y += dy;
 
         Controls.Add(Label(lx, y, "Work Dir:"));
-        var btnPctWorkDir = PctButton(fx, y);
-        Controls.Add(_txtWorkDir = TB(fx + BtnW + Gap, y, wPct, sc.WorkingDirectory));
+        var btnPctWorkDir = PctButton(pctX, y);
+        Controls.Add(_txtWorkDir = TB(fx, y, w, sc.WorkingDirectory));
         Controls.Add(btnPctWorkDir); y += dy + 6;
 
         btnPctTarget.Click  += (_, _) => _txtTarget.Text  = ContractPath(_txtTarget.Text);
