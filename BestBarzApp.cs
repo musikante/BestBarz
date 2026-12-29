@@ -38,7 +38,7 @@ public sealed class BestBarzApp : ApplicationContext
 
         CreateWindows();
         StartFsw();
-        _hotkeyWin = new HotkeyWindow(ToggleBars);
+        _hotkeyWin = new HotkeyWindow(ToggleBars, OnTrayCreated);
 
         _tray = new NotifyIcon
         {
@@ -184,6 +184,16 @@ public sealed class BestBarzApp : ApplicationContext
                rect.Right >= screen.Right && rect.Bottom >= screen.Bottom;
     }
 
+    // Re-register tray icon when the Windows shell restarts (e.g. explorer.exe
+    // crash/restart, or BestBarz started before the shell finished loading at boot).
+    private void OnTrayCreated()
+    {
+        _tray.Visible = false;
+        _tray.Visible = _global.ShowTrayIcon;
+        // Also refresh bar bounds: WorkingArea may have been wrong before the taskbar registered.
+        foreach (var w in _windows) w.RefreshBounds();
+    }
+
     // ── Tray menu ─────────────────────────────────────────────────────────────
 
     // Left click on the icon opens the same menu as a right click; NotifyIcon only exposes this privately.
@@ -312,11 +322,16 @@ public sealed class BestBarzApp : ApplicationContext
     private sealed class HotkeyWindow : NativeWindow, IDisposable
     {
         private const int Id = 0xBB;   // arbitrary app-unique id
-        private readonly Action _callback;
+        private static readonly int _wmTaskbarCreated =
+            (int)Win32.RegisterWindowMessage("TaskbarCreated");
 
-        public HotkeyWindow(Action callback)
+        private readonly Action _toggleCallback;
+        private readonly Action _trayCreatedCallback;
+
+        public HotkeyWindow(Action toggleCallback, Action trayCreatedCallback)
         {
-            _callback = callback;
+            _toggleCallback      = toggleCallback;
+            _trayCreatedCallback = trayCreatedCallback;
             CreateHandle(new CreateParams());
             Win32.RegisterHotKey(Handle, Id, Win32.MOD_CTRL | Win32.MOD_ALT, (int)Keys.B);
         }
@@ -324,7 +339,9 @@ public sealed class BestBarzApp : ApplicationContext
         protected override void WndProc(ref Message m)
         {
             if (m.Msg == Win32.WM_HOTKEY && m.WParam.ToInt32() == Id)
-                _callback();
+                _toggleCallback();
+            else if (_wmTaskbarCreated != 0 && m.Msg == _wmTaskbarCreated)
+                _trayCreatedCallback();
             base.WndProc(ref m);
         }
 

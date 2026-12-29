@@ -136,4 +136,19 @@ internal static class Win32
 
     [DllImport("user32.dll")]
     public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+    // ── Shell notifications ───────────────────────────────────────────────────
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern uint RegisterWindowMessage(string lpString);
+
+    // ── DWM ───────────────────────────────────────────────────────────────────
+
+    [DllImport("dwmapi.dll")]
+    public static extern int DwmSetWindowAttribute(IntPtr hwnd, uint dwAttribute, ref int pvAttribute, int cbAttribute);
+
+    public const uint DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+    public const uint DWMWA_BORDER_COLOR             = 34;
+    public const int  DWMWCP_DONOTROUND              = 1;
+    public const int  DWMWA_COLOR_NONE               = unchecked((int)0xFFFFFFFE);
 }

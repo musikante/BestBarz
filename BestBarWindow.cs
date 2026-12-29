@@ -97,6 +97,18 @@ public sealed class BestBarWindow : Form
 
     protected override bool ShowWithoutActivation => true;
 
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+        {
+            int v = Win32.DWMWCP_DONOTROUND;
+            Win32.DwmSetWindowAttribute(Handle, Win32.DWMWA_WINDOW_CORNER_PREFERENCE, ref v, sizeof(int));
+            v = Win32.DWMWA_COLOR_NONE;
+            Win32.DwmSetWindowAttribute(Handle, Win32.DWMWA_BORDER_COLOR, ref v, sizeof(int));
+        }
+    }
+
     protected override CreateParams CreateParams
     {
         get
@@ -166,6 +178,8 @@ public sealed class BestBarWindow : Form
             _                   => new Rectangle(area.Left + offset,  area.Bottom - across, len, across),
         };
     }
+
+    public void RefreshBounds() => OnDisplaySettingsChanged(this, EventArgs.Empty);
 
     private void OnDisplaySettingsChanged(object? sender, EventArgs e)
     {
