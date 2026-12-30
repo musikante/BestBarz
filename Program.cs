@@ -37,7 +37,9 @@ static class Program
 
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.SetHighDpiMode(HighDpiMode.SystemAware);
+        // The layout is in fixed 96-DPI pixels. SystemAware kept the scale found at startup, so a display
+        // still at another scale then (boot, resume) left the bars clipped and the mouse out of step.
+        Application.SetHighDpiMode(HighDpiMode.DpiUnaware);
 
         if (ConfigDirFromArgs(args) is not { } configDir) return;
         try { Directory.CreateDirectory(configDir); }

@@ -50,8 +50,8 @@ internal static class MenuDismiss
                 if (nCode >= 0 && (int)wParam is Win32.WM_LBUTTONDOWN or Win32.WM_RBUTTONDOWN
                                               or Win32.WM_MBUTTONDOWN or Win32.WM_XBUTTONDOWN)
                 {
-                    var pt = new Point(Marshal.ReadInt32(lParam), Marshal.ReadInt32(lParam, 4));
-                    if (!Contains(menu, pt)) CloseMenu();
+                    // Not the hook's own point: that one is in physical pixels, the menu's bounds are not.
+                    if (!Contains(menu, Cursor.Position)) CloseMenu();
                 }
                 return Win32.CallNextHookEx(mouseHook, nCode, wParam, lParam);
             };
