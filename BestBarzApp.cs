@@ -149,7 +149,12 @@ public sealed class BestBarzApp : ApplicationContext
         bool blocked = _global.OnlyOnDesktop && !IsForegroundDesktopOrTaskbar();
         foreach (var w in _windows) w.SetFocusBlocked(blocked);
 
+        // On a scaled display, Windows can report an edge pixel as one past the screen while the cursor is
+        // over one of our bars: the bar would hide, get the right position again, show, and so on.
         var cursor = Cursor.Position;
+        var screen = Screen.FromPoint(cursor).Bounds;
+        cursor = new Point(Math.Clamp(cursor.X, screen.Left, screen.Right  - 1),
+                           Math.Clamp(cursor.Y, screen.Top,  screen.Bottom - 1));
         for (int i = 0; i < _bars.Count; i++)
             if (_bars[i].Enabled)
                 _windows[i].Poll(cursor);
