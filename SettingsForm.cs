@@ -41,6 +41,7 @@ public sealed class SettingsForm : Form
         _align      = new string[n];
 
         Text            = "BestBarz — Settings";
+        Icon            = Program.AppIcon;
         ClientSize      = new Size(500, 420);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox     = false;

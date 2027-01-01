@@ -29,6 +29,7 @@ internal sealed class ProgramPickerForm : Form
     public ProgramPickerForm(string title = "Add Programs")
     {
         Text            = title;
+        Icon            = Program.AppIcon;
         ClientSize      = new Size(460, 520);
         MinimumSize     = new Size(360, 300);
         StartPosition   = FormStartPosition.Manual;

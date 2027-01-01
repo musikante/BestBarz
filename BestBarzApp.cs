@@ -42,7 +42,7 @@ public sealed class BestBarzApp : ApplicationContext
 
         _tray = new NotifyIcon
         {
-            Icon             = SystemIcons.Application,
+            Icon             = Program.AppIcon,
             Text             = "BestBarz",
             Visible          = _global.ShowTrayIcon,
             ContextMenuStrip = BuildTrayMenu(),

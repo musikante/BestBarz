@@ -12,6 +12,12 @@ static class Program
             .OfType<System.Reflection.AssemblyMetadataAttribute>()
             .FirstOrDefault(a => a.Key == "RepositoryUrl")?.Value;
 
+    // The exe's own icon, 32 px: Windows scales it to what each display needs. Loaded on first use, not
+    // in a field initializer, so nothing runs before Main sets the DPI mode.
+    private static Icon? _appIcon;
+    public static Icon AppIcon => _appIcon ??=
+        (Environment.ProcessPath is { } exe ? Icon.ExtractIcon(exe, 0, 32) : null) ?? SystemIcons.Application;
+
     // The user guide shipped next to the exe; the README on GitHub if it's missing.
     public static void OpenHelp()
     {

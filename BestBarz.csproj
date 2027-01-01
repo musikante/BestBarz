@@ -8,7 +8,8 @@
     <RootNamespace>BestBarz</RootNamespace>
     <AssemblyName>BestBarz</AssemblyName>
     <PlatformTarget>AnyCPU</PlatformTarget>
-    <Version>1.0.4</Version>
+    <ApplicationIcon>BestBarz.ico</ApplicationIcon>
+    <Version>1.0.5</Version>
     <Product>BestBarz</Product>
     <Description>Edge toolbars for Windows, inspired by Coolbarz.</Description>
     <RepositoryUrl>https://github.com/musikante/BestBarz</RepositoryUrl>
